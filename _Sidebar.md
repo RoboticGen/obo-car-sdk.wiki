@@ -9,6 +9,10 @@
 * [Basic Usage](Usage)
 * [Troubleshooting](Troubleshooting)
 
+##Projects
+*[Line Follow](line follow)
+*[Bluetooth Controller](Bluetooth Controlling)
+
 ## Resources
 * [API Reference](API-Reference)
 * [FAQ](FAQ)
