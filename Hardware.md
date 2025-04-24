@@ -23,11 +23,3 @@ The OBOCar uses an ESP32 microcontroller connected to various components. Use th
 | **Ultrasonic Echo Left**     | GPIO 15       | Echo pin for left sensor     |
 | **Ultrasonic Trigger Right** | GPIO 23       | Trigger pin for right sensor |
 | **Ultrasonic Echo Right**    | GPIO 36       | Echo pin for right sensor    |
-
-## Circuit Diagram
-
-*Note: Add a circuit diagram here if available*
-
-## Physical Setup
-
-*Note: Add physical setup information and images here if available*
