@@ -19,8 +19,8 @@ The motors can be controlled with speed values from 0 to 512, with 512 represent
 ### How long does the battery last?
 Battery life depends on usage, but typically ranges from 1-2 hours of continuous operation with fully charged batteries.
 
-### Can I use rechargeable batteries?
-Yes, rechargeable batteries are recommended for the OBOCar.
+### How to recharge the battery?
+The battery is charged overtime while the car is connected to PC.
 
 ### Can I connect additional sensors?
 Yes, the ESP32 has many available GPIO pins that can be used to connect additional sensors or actuators.
