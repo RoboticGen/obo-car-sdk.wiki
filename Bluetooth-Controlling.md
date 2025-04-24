@@ -199,4 +199,3 @@ if __name__ == "__main__":
 - **Motors not moving**: Check your `obocar.py` wiring and power supply.  
 ```
 
-That markdown snippet is ready to drop into your wiki. Just ensure `boot.py` and `obocar.py` live side-by-side on your board before running.
