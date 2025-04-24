@@ -11,25 +11,35 @@ Leverage your OBOCar’s motor methods together with a BLE UART service to recei
 
 ---
 
-## Required Components
+## Features
 
-- OBOCar robot kit (with your `obocar.py` library)  
-- ESP32 or compatible board with BLE support  
-- USB cable to flash your board  
-- BLE-UART app on your phone (e.g. nRF Connect, Dabble)  
+1. **Movement Controls**  
+   - **Up / Down / Left / Right**: Move the OBOCar in the corresponding direction.  
+   - **Square Icon**: Triggers the **horn**.  
+   - Additional icons (triangle, circle, cross, etc.) can also be mapped for custom actions if desired.
+
+2. **App Integration**  
+   - We use the **[Dabble App](https://play.google.com/store/apps/details?id=io.dabbleapp)** for the Bluetooth-based controller.  
+   - Once installed, you can use the Dabble “Gamepad” module or interface to connect to the OBOCar’s BLE service and send button commands directly.
+
+
+3. **Easy Setup**  
+
+* Use the following code as `boot.py` with your `obocar.py`.  
+* **Upload the Code** to your ESP32 device (using [Thonny](https://thonny.org/) or another MicroPython-friendly tool).
+* **Open the Dabble App** on your phone or tablet:
+   - Install from [this link](https://play.google.com/store/apps/details?id=io.dabbleapp) if not already installed.
+   - Enable Bluetooth and **connect** to the OBOCar’s BLE service.
+   - Select the **Gamepad** interface (or the relevant module).
+* **Press the Buttons**:
+   - The **D-Pad** (arrows) controls forward/backward/left/right movement.
+   - The **Square** icon triggers the **horn**.
+   - Other icons on the right side (Triangle, Circle, X) can also be customized if needed.
+
+![WhatsApp Image 2025-01-13 at 16 30 53_47854e11](https://github.com/user-attachments/assets/3b21763c-9e5a-4d66-b248-1d211155ac3d)   
 
 ---
 
-## Setup
-
-1. **Copy `boot.py`**  
-   Place the following code into a file named `boot.py` in the same directory as your `obocar.py`.  
-2. **Flash your board**  
-   Use Thonny or `ampy`/`rshell` to upload `boot.py` and `obocar.py`.  
-3. **Open your phone’s BLE-UART app**  
-   Scan for a device named **OBO** and connect.  
-
----
 
 ## `boot.py`
 
@@ -171,16 +181,6 @@ if __name__ == "__main__":
     ble_car_demo()
 ```
 
----
-
-## How It Works
-
-- **BLEUART Class**  
-  Sets up Nordic UART Service (NUS) for bidirectional text over BLE.  
-- **`on_rx` Handler**  
-  Parses the last byte of each incoming packet as a command and calls your `obocar.py` motor methods.  
-- **Main Loop**  
-  Advertises as “OBO”, waits for commands, and periodically sends a “Ready” heartbeat.
 
 ---
 
