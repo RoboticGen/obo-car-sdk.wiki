@@ -7,7 +7,6 @@
 
 ## Usage Guide
 * [Basic Usage](Usage)
-* [Examples](Examples)
 * [Troubleshooting](Troubleshooting)
 
 ## Resources
