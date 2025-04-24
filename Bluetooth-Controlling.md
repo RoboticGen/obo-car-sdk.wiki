@@ -197,5 +197,5 @@ if __name__ == "__main__":
 - **No “OBO” in BLE scan**: Ensure your board’s BLE radio is enabled and powered.  
 - **Commands ignored**: Verify you’re sending ASCII ‘F’, ‘B’, ‘L’, ‘R’ (no extra bytes).  
 - **Motors not moving**: Check your `obocar.py` wiring and power supply.  
-```
+
 
