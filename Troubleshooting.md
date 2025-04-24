@@ -1,6 +1,3 @@
-## Troubleshooting Page Markdown:
-
-```markdown
 # Troubleshooting
 
 This page provides solutions to common issues when working with the OBOCar SDK.
