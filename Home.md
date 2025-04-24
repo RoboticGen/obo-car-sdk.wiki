@@ -19,7 +19,6 @@ Welcome to the OBOCar SDK documentation! This lightweight MicroPython library is
 - [Installation](Installation): Prerequisites and setup instructions
 - [Hardware](Hardware): Hardware connections and pinout information
 - [Usage](Usage): Basic usage examples for all features
-- [Examples](Examples): More complex usage examples and projects
 - [Troubleshooting](Troubleshooting): Common issues and solutions
 
 ## Getting Started
