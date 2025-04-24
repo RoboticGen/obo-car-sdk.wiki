@@ -1,5 +1,5 @@
 
-# RC OBO Bluetooth RC Car Project
+# RC OBOCar Project
 
 This project turns your OBOCar into a Bluetooth-controlled RC car using the Nordic UART Service (NUS) over BLE. Copy the code below into `boot.py` next to your existing `obocar.py`.
 
