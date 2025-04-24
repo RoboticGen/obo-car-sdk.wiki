@@ -10,8 +10,8 @@
 * [Troubleshooting](Troubleshooting)
 
 ## Projects
-* [Line Follow](line follow)
-* [Bluetooth Controller](Bluetooth Controlling)
+* [Line Follow](Line-Follow)
+* [Bluetooth Controller](Bluetooth-Controlling)
 
 ## Resources
 * [API Reference](API-Reference)
