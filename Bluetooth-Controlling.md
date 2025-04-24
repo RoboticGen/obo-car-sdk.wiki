@@ -1,266 +1,202 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><p>Here's the complete Markdown code for your OBOCar Bluetooth Controller wiki page:</p>
-<pre><code class="language-markdown"># OBOCar Bluetooth Controller
 
-## Overview
-The OBOCar Bluetooth Controller is a MicroPython implementation that enables remote control of the OBOCar robot via Bluetooth Low Energy (BLE). This project allows users to control their OBOCar using a smartphone with the Dabble app, providing gamepad-like functionality for movement control and additional features like a horn.
+# RC OBO Bluetooth RC Car Project
 
-## Features
-- **Wireless Control**: Control your OBOCar remotely via Bluetooth Low Energy
-- **Gamepad Interface**: Use the Dabble app's gamepad module for intuitive control
-- **Directional Control**: Move forward, backward, left, and right using the D-pad
-- **Additional Actions**: Activate horn and other features using the button pad
-- **Real-time Communication**: Bidirectional communication between app and OBOCar
-- **Easy Setup**: Simple installation and configuration process
+This project turns your OBOCar into a Bluetooth-controlled RC car using the Nordic UART Service (NUS) over BLE. Copy the code below into `boot.py` next to your existing `obocar.py`.
 
-## Requirements
-- OBOCar with ESP32 microcontroller
-- MicroPython firmware installed on ESP32
-- Smartphone with Bluetooth capability
-- [Dabble App](https://play.google.com/store/apps/details?id=io.dabbleapp) installed on smartphone
+---
 
-## Installation
+## Project Overview
 
-### Setting Up the OBOCar
-1. Clone or download the repository to your local machine
-2. Connect your ESP32-based OBOCar to your computer
-3. Use a MicroPython IDE like [Thonny](https://thonny.org/) to upload the `ble_controller.py` file to your ESP32
-4. Create a `boot.py` file that imports and runs the BLE controller (see example below)
-5. Upload the `boot.py` file to your ESP32
+Leverage your OBOCar’s motor methods together with a BLE UART service to receive simple commands (F, B, L, R, STOP) from any phone or tablet running a BLE-UART app (e.g. nRF Connect, Dabble).  
 
-### Example boot.py
+---
+
+## Required Components
+
+- OBOCar robot kit (with your `obocar.py` library)  
+- ESP32 or compatible board with BLE support  
+- USB cable to flash your board  
+- BLE-UART app on your phone (e.g. nRF Connect, Dabble)  
+
+---
+
+## Setup
+
+1. **Copy `boot.py`**  
+   Place the following code into a file named `boot.py` in the same directory as your `obocar.py`.  
+2. **Flash your board**  
+   Use Thonny or `ampy`/`rshell` to upload `boot.py` and `obocar.py`.  
+3. **Open your phone’s BLE-UART app**  
+   Scan for a device named **OBO** and connect.  
+
+---
+
+## `boot.py`
+
 ```python
-# boot.py
-import ble_controller
+############################################
+# RC_OBO Code (boot.py)
+############################################
 
-# Start the BLE controller for the OBOCar
-try:
-    print("Starting OBOCar BLE Controller...")
-    ble_controller.ble_car_demo()
-except Exception as e:
-    print("Error starting BLE controller:", e)
-</code></pre>
-<h2>Usage</h2>
-<h3>Connecting to OBOCar</h3>
-<ol>
-<li>Power on your OBOCar</li>
-<li>Open the Dabble app on your smartphone</li>
-<li>Enable Bluetooth on your smartphone</li>
-<li>In the Dabble app, scan for and connect to the "OBO" device</li>
-<li>Select the "Gamepad" module in the Dabble app</li>
-</ol>
-<h3>Control Functions</h3>
-<p>The OBOCar can be controlled using the following buttons in the Dabble Gamepad:</p>
+import bluetooth
+import struct
+import time
+from micropython import const
+from obocar import OBOCar
+from machine import Pin, PWM
 
-Button | Function
--- | --
-Up Arrow (D-pad) | Move forward
-Down Arrow (D-pad) | Move backward
-Left Arrow (D-pad) | Turn left
-Right Arrow (D-pad) | Turn right
-Square Button | Activate horn
-Other Buttons | Can be customized for additional functions
+# Instantiate your car
+oboCar = OBOCar()
 
+# BLE advertisement constants
+_ADV_TYPE_FLAGS = const(0x01)
+_ADV_TYPE_NAME = const(0x09)
+_ADV_TYPE_UUID128_COMPLETE = const(0x07)
+_ADV_MAX_PAYLOAD = const(31)
 
-<p><img src="https://github.com/user-attachments/assets/3b21763c-9e5a-4d66-b248-1d211155ac3d" alt="Gamepad Layout"></p>
-<h2>Technical Details</h2>
-<h3>BLE Service Implementation</h3>
-<p>The OBOCar Bluetooth Controller implements a Nordic UART Service (NUS) that allows bidirectional communication between the smartphone and the OBOCar. The service is identified by the UUID <code>6E400001-B5A3-F393-E0A9-E50E24DCCA9E</code>.</p>
-<h3>Protocol</h3>
-<p>The Dabble app sends an 8-byte packet to the OBOCar with the following format:</p>
-<ul>
-<li>Byte 0: Header (0xFF)</li>
-<li>Bytes 1-4: Various control data</li>
-<li>Byte 5: Additional command data</li>
-<li>Byte 6: Directional command data</li>
-<li>Byte 7: Reserved/checksum</li>
-</ul>
-<h3>Command Interpretation</h3>
-<ul>
-<li>When Byte 6 = 0x01: Move forward</li>
-<li>When Byte 6 = 0x02: Move backward</li>
-<li>When Byte 6 = 0x04: Turn left</li>
-<li>When Byte 6 = 0x08: Turn right</li>
-<li>When Byte 5 = 32: Activate horn</li>
-<li>Other values: Stop all movement</li>
-</ul>
-<h2>Customization</h2>
-<p>You can customize the behavior of the OBOCar Bluetooth Controller by modifying the <code>on_rx()</code> function in the <code>ble_controller.py</code> file. This allows you to:</p>
-<ul>
-<li>Change the movement speed</li>
-<li>Add new button mappings</li>
-<li>Implement additional features</li>
-<li>Modify the response messages sent to the app</li>
-</ul>
-<h2>Troubleshooting</h2>
-<h3>Common Issues</h3>
-<ol>
-<li>
-<p><strong>OBOCar not responding to commands</strong></p>
-<ul>
-<li>Ensure the OBOCar is powered on</li>
-<li>Check if the Bluetooth connection is established</li>
-<li>Verify that the correct module is selected in the Dabble app</li>
-</ul>
-</li>
-<li>
-<p><strong>Cannot connect to OBOCar</strong></p>
-<ul>
-<li>Restart the OBOCar</li>
-<li>Ensure Bluetooth is enabled on your smartphone</li>
-<li>Check if the OBOCar is within Bluetooth range</li>
-</ul>
-</li>
-<li>
-<p><strong>Erratic movement</strong></p>
-<ul>
-<li>Check battery levels of the OBOCar</li>
-<li>Verify motor connections</li>
-<li>Adjust speed settings in the code if necessary</li>
-</ul>
-</li>
-</ol>
-<h2>Code Repository</h2>
-<p>The complete code for the OBOCar Bluetooth Controller can be found in the <a href="https://github.com/obo-car/OBOCar-Bluetooth-Controller">GitHub repository</a>.</p>
-<h2>Contributing</h2>
-<p>Contributions to the OBOCar Bluetooth Controller project are welcome! Here's how you can contribute:</p>
-<ol>
-<li>Fork the repository</li>
-<li>Create a new branch for your feature</li>
-<li>Implement your changes</li>
-<li>Submit a pull request</li>
-</ol>
-<h2>License</h2>
-<p>This project is licensed under the MIT License - see the LICENSE file for details.</p>
-<pre><code></code></pre>
-</body></html><!--EndFragment-->
-</body>
-</html>Here's the complete Markdown code for your OBOCar Bluetooth Controller wiki page:
+def advertising_payload(name=None, services=None):
+    """Build a BLE advertisement payload."""
+    payload = bytearray()
+    def _append(adv_type, value):
+        payload.extend(struct.pack("BB", len(value) + 1, adv_type))
+        payload.extend(value)
 
-```markdown
-# OBOCar Bluetooth Controller
+    # Flags: BR/EDR not supported
+    _append(_ADV_TYPE_FLAGS, b"\x04")
+    if name:
+        _append(_ADV_TYPE_NAME, name.encode())
+    if services:
+        for uuid in services:
+            b = bytes(uuid)
+            _append(_ADV_TYPE_UUID128_COMPLETE, b)
 
-## Overview
-The OBOCar Bluetooth Controller is a MicroPython implementation that enables remote control of the OBOCar robot via Bluetooth Low Energy (BLE). This project allows users to control their OBOCar using a smartphone with the Dabble app, providing gamepad-like functionality for movement control and additional features like a horn.
+    if len(payload) > _ADV_MAX_PAYLOAD:
+        raise ValueError("Advertising payload too large")
+    return payload
 
-## Features
-- **Wireless Control**: Control your OBOCar remotely via Bluetooth Low Energy
-- **Gamepad Interface**: Use the Dabble app's gamepad module for intuitive control
-- **Directional Control**: Move forward, backward, left, and right using the D-pad
-- **Additional Actions**: Activate horn and other features using the button pad
-- **Real-time Communication**: Bidirectional communication between app and OBOCar
-- **Easy Setup**: Simple installation and configuration process
+# Nordic UART Service UUIDs
+_UART_UUID      = bluetooth.UUID("6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
+_UART_TX        = (bluetooth.UUID("6E400003-B5A3-F393-E0A9-E50E24DCCA9E"), const(0x0010))
+_UART_RX        = (bluetooth.UUID("6E400002-B5A3-F393-E0A9-E50E24DCCA9E"), const(0x0008))
+_UART_SERVICE   = (_UART_UUID, (_UART_TX, _UART_RX))
 
-## Requirements
-- OBOCar with ESP32 microcontroller
-- MicroPython firmware installed on ESP32
-- Smartphone with Bluetooth capability
-- [Dabble App](https://play.google.com/store/apps/details?id=io.dabbleapp) installed on smartphone
+_IRQ_CENTRAL_CONNECT    = const(1)
+_IRQ_CENTRAL_DISCONNECT = const(2)
+_IRQ_GATTS_WRITE        = const(3)
 
-## Installation
+class BLEUART:
+    def __init__(self, ble, name="OBO", rxbuf=100):
+        self._ble = ble
+        self._ble.active(True)
+        self._ble.irq(self._irq)
+        ((self._tx_handle, self._rx_handle),) = ble.gatts_register_services((_UART_SERVICE,))
+        ble.gatts_set_buffer(self._rx_handle, rxbuf, True)
+        self._connections = set()
+        self._rx_buffer = bytearray()
+        self._handler = None
+        self._payload = advertising_payload(name=name, services=[_UART_UUID])
+        self._advertise()
 
-### Setting Up the OBOCar
-1. Clone or download the repository to your local machine
-2. Connect your ESP32-based OBOCar to your computer
-3. Use a MicroPython IDE like [Thonny](https://thonny.org/) to upload the `ble_controller.py` file to your ESP32
-4. Create a `boot.py` file that imports and runs the BLE controller (see example below)
-5. Upload the `boot.py` file to your ESP32
+    def irq(self, handler):
+        self._handler = handler
 
-### Example boot.py
-```python
-# boot.py
-import ble_controller
+    def _irq(self, event, data):
+        if event == _IRQ_CENTRAL_CONNECT:
+            conn_handle, _, _ = data
+            self._connections.add(conn_handle)
+            print("Connected:", conn_handle)
+        elif event == _IRQ_CENTRAL_DISCONNECT:
+            conn_handle, _, _ = data
+            self._connections.discard(conn_handle)
+            print("Disconnected:", conn_handle)
+            self._advertise()
+        elif event == _IRQ_GATTS_WRITE:
+            conn_handle, value_handle = data
+            if conn_handle in self._connections and value_handle == self._rx_handle:
+                self._rx_buffer += self._ble.gatts_read(self._rx_handle)
+                if self._handler:
+                    self._handler()
 
-# Start the BLE controller for the OBOCar
-try:
-    print("Starting OBOCar BLE Controller...")
-    ble_controller.ble_car_demo()
-except Exception as e:
-    print("Error starting BLE controller:", e)
+    def any(self):
+        return len(self._rx_buffer)
+
+    def read(self, size=None):
+        if size is None or size > len(self._rx_buffer):
+            size = len(self._rx_buffer)
+        result = self._rx_buffer[:size]
+        self._rx_buffer = self._rx_buffer[size:]
+        return result
+
+    def write(self, data):
+        if isinstance(data, str):
+            data = data.encode()
+        for conn in self._connections:
+            self._ble.gatts_notify(conn, self._tx_handle, data)
+
+    def close(self):
+        for conn in self._connections:
+            self._ble.gap_disconnect(conn)
+        self._connections.clear()
+
+    def _advertise(self, interval_us=500000):
+        print("Advertising as 'OBO'")
+        self._ble.gap_advertise(interval_us, adv_data=self._payload)
+
+def ble_car_demo():
+    ble  = bluetooth.BLE()
+    uart = BLEUART(ble, name="OBO")
+
+    def on_rx():
+        data = uart.read()
+        if len(data) < 2: return
+        cmd = chr(data[-1])
+        if   cmd == 'F': oboCar.move_forward( speed=200)
+        elif cmd == 'B': oboCar.move_backward(speed=200)
+        elif cmd == 'L': oboCar.turn_left(   speed=200)
+        elif cmd == 'R': oboCar.turn_right(  speed=200)
+        else:            oboCar.stop()
+
+    uart.irq(handler=on_rx)
+    print("BLE RC started. Send F, B, L, R, STOP.")
+    try:
+        while True:
+            uart.write("Ready\n")
+            time.sleep(3)
+    except KeyboardInterrupt:
+        pass
+    uart.close()
+    print("BLE RC stopped.")
+
+if __name__ == "__main__":
+    ble_car_demo()
 ```
 
-## Usage
+---
 
-### Connecting to OBOCar
-1. Power on your OBOCar
-2. Open the Dabble app on your smartphone
-3. Enable Bluetooth on your smartphone
-4. In the Dabble app, scan for and connect to the "OBO" device
-5. Select the "Gamepad" module in the Dabble app
+## How It Works
 
-### Control Functions
-The OBOCar can be controlled using the following buttons in the Dabble Gamepad:
+- **BLEUART Class**  
+  Sets up Nordic UART Service (NUS) for bidirectional text over BLE.  
+- **`on_rx` Handler**  
+  Parses the last byte of each incoming packet as a command and calls your `obocar.py` motor methods.  
+- **Main Loop**  
+  Advertises as “OBO”, waits for commands, and periodically sends a “Ready” heartbeat.
 
-| Button | Function |
-|--------|----------|
-| Up Arrow (D-pad) | Move forward |
-| Down Arrow (D-pad) | Move backward |
-| Left Arrow (D-pad) | Turn left |
-| Right Arrow (D-pad) | Turn right |
-| Square Button | Activate horn |
-| Other Buttons | Can be customized for additional functions |
+---
 
-![Gamepad Layout](https://github.com/user-attachments/assets/3b21763c-9e5a-4d66-b248-1d211155ac3d)
+## Next Steps & Extensions
 
-## Technical Details
+- Integrate a nicer RC-controller app UI (e.g. Dabble or custom mobile app).  
+- Add speed controls or PWM feedback.  
+- Extend to send sensor data back to the phone (battery level, distance sensor, etc.).  
 
-### BLE Service Implementation
-The OBOCar Bluetooth Controller implements a Nordic UART Service (NUS) that allows bidirectional communication between the smartphone and the OBOCar. The service is identified by the UUID `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`.
-
-### Protocol
-The Dabble app sends an 8-byte packet to the OBOCar with the following format:
-- Byte 0: Header (0xFF)
-- Bytes 1-4: Various control data
-- Byte 5: Additional command data
-- Byte 6: Directional command data
-- Byte 7: Reserved/checksum
-
-### Command Interpretation
-- When Byte 6 = 0x01: Move forward
-- When Byte 6 = 0x02: Move backward
-- When Byte 6 = 0x04: Turn left
-- When Byte 6 = 0x08: Turn right
-- When Byte 5 = 32: Activate horn
-- Other values: Stop all movement
-
-## Customization
-You can customize the behavior of the OBOCar Bluetooth Controller by modifying the `on_rx()` function in the `ble_controller.py` file. This allows you to:
-
-- Change the movement speed
-- Add new button mappings
-- Implement additional features
-- Modify the response messages sent to the app
+---
 
 ## Troubleshooting
 
-### Common Issues
-1. **OBOCar not responding to commands**
-   - Ensure the OBOCar is powered on
-   - Check if the Bluetooth connection is established
-   - Verify that the correct module is selected in the Dabble app
-
-2. **Cannot connect to OBOCar**
-   - Restart the OBOCar
-   - Ensure Bluetooth is enabled on your smartphone
-   - Check if the OBOCar is within Bluetooth range
-
-3. **Erratic movement**
-   - Check battery levels of the OBOCar
-   - Verify motor connections
-   - Adjust speed settings in the code if necessary
-
-## Code Repository
-The complete code for the OBOCar Bluetooth Controller can be found in the [[GitHub repository](https://github.com/obo-car/OBOCar-Bluetooth-Controller)](https://github.com/obo-car/OBOCar-Bluetooth-Controller).
-
-## Contributing
-Contributions to the OBOCar Bluetooth Controller project are welcome! Here's how you can contribute:
-
-1. Fork the repository
-2. Create a new branch for your feature
-3. Implement your changes
-4. Submit a pull request
-
-## License
-This project is licensed under the MIT License - see the LICENSE file for details.
+- **No “OBO” in BLE scan**: Ensure your board’s BLE radio is enabled and powered.  
+- **Commands ignored**: Verify you’re sending ASCII ‘F’, ‘B’, ‘L’, ‘R’ (no extra bytes).  
+- **Motors not moving**: Check your `obocar.py` wiring and power supply.  
 ```
+
+That markdown snippet is ready to drop into your wiki. Just ensure `boot.py` and `obocar.py` live side-by-side on your board before running.
