@@ -13,8 +13,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 For questions, support, or feedback:
 - GitHub Issues: Please use our issues page for bugs and feature requests
-- Email: support@obocar.example.com
-- Website: [www.obocar-project.example.com](http://www.obocar-project.example.com)
+- Email: hello@roboticgen.co
+- Website: [https://roboticgen.co/](https://roboticgen.co/)
 
 ## Acknowledgments
 
