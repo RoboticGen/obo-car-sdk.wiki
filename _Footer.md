@@ -1,6 +1,4 @@
 
-# Footer
-
 ## About OBOCar
 
 OBOCar is an educational robotics platform designed to make learning programming and electronics accessible and fun. 
